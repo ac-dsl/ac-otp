@@ -121,18 +121,13 @@ abbrev partyOut : AB.Party → Interface KlPMF
   | .inl _ => Send G
   | .inr _ => Recv G
 
-/-- **otp**: regroup the pair's ports by party, then `enc` at Alice and `dec` at Bob. -/
+/-- **otp**, a local protocol: regroup the pair's ports by party, then one converter per party,
+`enc` at Alice and `dec` at Bob. -/
 @[reducible] def otp : Converter (KeyH G ⊕ᵢ ChanH G) (ChanH G) :=
-  (Converter.relay (Relabel.mid (Read G) (Read G) (Send G) (Recv G))).comp ((enc G).par (dec G))
-
-omit [Fintype G] [Nonempty G] in
-/-- `otp` is a local protocol: after the regrouping, one converter per party. It is stated with
-`Parties.tensor` here and used as `enc ‖ dec`, because `Parties.tensor` is not reducible: through
-it, the protocol's state is opaque to `simp`. -/
-theorem otp_local : otp G = (Converter.relay (Relabel.mid (Read G) (Read G) (Send G) (Recv G))).comp
+  (Converter.relay (Relabel.mid (Read G) (Read G) (Send G) (Recv G))).comp
     (AB.tensor (H := partyIn G) (H' := partyOut G) fun
       | .inl _ => enc G
-      | .inr _ => dec G) := rfl
+      | .inr _ => dec G)
 
 /-! ## Simulator and blocking -/
 
