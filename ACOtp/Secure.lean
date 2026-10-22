@@ -46,16 +46,8 @@ abbrev realF : Converter Interface.empty (HE G) := Resource.toConv
       | .inr (.inr (.inr _)) => det fun (p : PUnit × (G × Option G × Bool)) =>
           (PUnit.unit, (p.2.1, p.2.2.1, p.2.2.2 || p.2.2.1.isSome)) }
 
-/-- The real world, as a stack of `attach`es. -/
-abbrev realR := attach ((otp G).parL _) (attach (Converter.relay (Relabel.mid _ _ _ _))
-  (attach (Converter.parR _ (AUT G)) (attach ((KEY G).parL Interface.empty)
-    (Converter.relay (Relabel.leftUnitorInv Interface.empty)).toRes)))
-
-theorem real_toRes : (real G).toRes = realR G := by
-  rw [real, assumed, Converter.pair, toRes_comp, toRes_comp, toRes_comp, toRes_comp]
-
 /-- `h₃`: the flat real world is the real world, up to where the units sit. -/
-def realF_real : Resource.Hom (realF G).toRes (realR G) where
+def realF_real : Resource.Hom (realF G).toRes (real G).toRes where
   h := det fun s => (((PUnit.unit, PUnit.unit), PUnit.unit), (PUnit.unit, ((s.2.1, s.2.2), (s.1, PUnit.unit))))
   init := by
     refine hom_ext fun u => ?_
@@ -93,16 +85,9 @@ abbrev idealF : Converter Interface.empty (HE G) := Resource.toConv
       | .inr (.inr (.inr _)) => det fun (p : PUnit × (Option (G × Option G) × Bool)) =>
           (PUnit.unit, (p.2.1, p.2.2 || p.2.1.isSome)) }
 
-/-- The ideal world, as a stack of `attach`es. -/
-abbrev idealR := attach (Converter.parR (ChanH G) (sim G)) (SEC G).toRes
-
-omit [AddCommGroup G] in
-theorem ideal_toRes : (ideal G).toRes = idealR G := by
-  rw [ideal, toRes_comp]
-
 /-- `h₁`: the flat ideal world is the ideal world: `c` moves to the simulator, the message to
 `SEC`. -/
-def idealF_ideal : Resource.Hom (idealF G).toRes (idealR G) where
+def idealF_ideal : Resource.Hom (idealF G).toRes (ideal G).toRes where
   h := det fun s => (s.1.bind Prod.snd, (s.1.map Prod.fst, s.2))
   init := by det_norm; rfl
   step := by
@@ -155,9 +140,9 @@ def idealF_realF : Resource.Hom (idealF G).toRes (realF G).toRes where
 /-- **The two worlds are equal** in `Sys KlPMF`. -/
 theorem ideal_equiv_real : ideal G ≈ real G :=
   Converter.Equiv.trans
-    (Converter.Equiv.trans (Converter.Equiv.symm (equiv_of_hom rfl (ideal_toRes G) (idealF_ideal G)))
+    (Converter.Equiv.trans (Converter.Equiv.symm (equiv_of_hom rfl rfl (idealF_ideal G)))
       (equiv_of_hom rfl rfl (idealF_realF G)))
-    (equiv_of_hom rfl (real_toRes G) (realF_real G))
+    (equiv_of_hom rfl rfl (realF_real G))
 
 /-- **The one-time pad is perfectly secure**: against every distinguisher, `sim` makes the ideal
 world exactly the real one. -/

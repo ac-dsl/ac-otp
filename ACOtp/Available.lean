@@ -21,28 +21,15 @@ namespace ACOtp
 
 variable (G : Type) [AddCommGroup G] [Fintype G] [Nonempty G]
 
-/-- The blocked real world, as a stack of `attach`es. -/
-abbrev realBlockedR := attach (Converter.parR (ChanH G) (blockR G))
-  (attach ((otp G).parL _) (attach (Converter.relay (Relabel.mid _ _ _ _))
-    (attach (Converter.parR _ (AUT G)) (attach ((KEY G).parL Interface.empty)
-      (Converter.relay (Relabel.leftUnitorInv Interface.empty)).toRes))))
+/-- The blocked real world. -/
+abbrev realBlocked := ((assumed G).comp ((otp G).parL _)).comp (Converter.parR (ChanH G) (blockR G))
 
-theorem realBlocked_toRes :
-    (((assumed G).comp ((otp G).parL _)).comp (Converter.parR (ChanH G) (blockR G))).toRes =
-      realBlockedR G := by
-  rw [assumed, Converter.pair, toRes_comp, toRes_comp, toRes_comp, toRes_comp, toRes_comp]
-
-/-- The blocked ideal world, as a stack of `attach`es. -/
-abbrev idealBlockedR := attach (Converter.parR (ChanH G) blockF) (SEC G).toRes
-
-omit [AddCommGroup G] [Fintype G] [Nonempty G] in
-theorem idealBlocked_toRes :
-    ((SEC G).comp (Converter.parR (ChanH G) blockF)).toRes = idealBlockedR G := by
-  rw [toRes_comp]
+/-- The blocked ideal world. -/
+abbrev idealBlocked := (SEC G).comp (Converter.parR (ChanH G) blockF)
 
 /-- **Decryption, as a simulation**: the blocked real world is the blocked ideal world, reading the
 ciphertext as the message `ct - k`. -/
-def realBlocked_idealBlocked : Resource.Hom (realBlockedR G) (idealBlockedR G) where
+def realBlocked_idealBlocked : Resource.Hom (realBlocked G).toRes (idealBlocked G).toRes where
   h := det fun s => (PUnit.unit, (s.2.2.2.1.1.map (· - s.2.2.2.2.1), s.2.2.2.1.2))
   init := by
     det_norm
@@ -60,7 +47,7 @@ def realBlocked_idealBlocked : Resource.Hom (realBlockedR G) (idealBlockedR G) w
 /-- **The one-time pad is available**: with nobody attacking, it is exactly a secure channel. -/
 theorem otp_available :
     Available Set.univ (assumed G) (otp G) (SEC G) (blockR G) blockF (fun _ => 0) := fun D _ => by
-  rw [AC.dist, resource_equiv_iff.1 (equiv_of_hom (realBlocked_toRes G) (idealBlocked_toRes G)
-    (realBlocked_idealBlocked G)) D, sub_self, abs_zero]
+  rw [AC.dist, resource_equiv_iff.1 (equiv_of_hom rfl rfl (realBlocked_idealBlocked G)) D, sub_self,
+    abs_zero]
 
 end ACOtp
