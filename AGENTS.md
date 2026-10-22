@@ -73,8 +73,10 @@ routed. Numbers: `#count_heartbeats in` (units of `maxHeartbeats`, default limit
 
 **Results.** `otp_constructs : Constructs [KEY, AUT] otp SEC blockR blockF sim 0 0` over any finite
 additive group (`Bits n` is `otp_constructs_bits`), its 2-cell `otp_cell`, `two_pads` (`par`) and
-`trunc_then_otp` (`frame`, then `seq`): standard axioms only. Files: `Defs` (230 lines), `Run` (the
-missing toolkit, 200), `Available` (65), `Secure` (185), `Compose` (155), `Lang` (125).
+`trunc_then_otp` (`frame`, then `seq`), and `otp_secure_eager` (an eager simulator, by `HomOn`):
+standard axioms only. Files, after ac-core's tasks 1–3: `Defs` (225 lines), `Run` (the classical
+normal form, 125), `Available` (55), `Secure` (210, the eager simulator included), `Compose` (155),
+`Lang` (370).
 
 *ac-core*
 
@@ -91,7 +93,12 @@ missing toolkit, 200), `Available` (65), `Secure` (185), `Compose` (155), `Lang`
   `I : State ⟶ State` (`../AC_DSL/core/AcCore/Laws.lean`; used by AC_BB84). With it, the normaliser
   "nothing sent, forget `c`" removes `idealF`, and "nothing sent, redraw `c`" (a kernel) should
   cover the eager simulator (on paper only). *(An earlier version of this finding said the core
-  cannot express invariants; it can, as normalisers.)* Routed: ac-core, task 3.
+  cannot express invariants; it can, as normalisers.)* Routed: ac-core, task 3. **Landed**
+  (2026-10-22): `ideal_realF` is one `HomOn` (normaliser "nothing sent, no `c`"), replacing
+  `idealF`, `tapF` and two simulations; the eager simulator `simE` is proved with "nothing sent,
+  redraw `c`" (`otp_secure_eager`), standard axioms. Heartbeats: 22.7k against 7.6k + 4.5k (each
+  step is computed twice, for `step_I` and `step`), eager 22.6k; splitting cases lazily and closing
+  deterministic goals by `rfl` took the first from 62k.
 - **C3. No way to compute a concrete composite's step.** The composites (`comp`, `parL`, `parR`,
   `relay`, `toRes`, `attach`, `restrictL/R`) are `@[reducible]` and the `run` lemmas are stated on
   projections; `simp` reduces `(α.comp β).answer k` to its field before `run_subst` can match, and
@@ -100,13 +107,17 @@ missing toolkit, 200), `Available` (65), `Secure` (185), `Compose` (155), `Lang`
   `attach` form, `Secure.lean:54`). The workaround is `Run.lean`: projections as `rfl` equations,
   `Relabel.mid` port equations, `simp (config := {proj := false})` (`ac_unfold`), a 3-line
   `equiv_of_hom` (`Run.lean:38`). The model-generic part (~40 lines) belongs in ac-core.
-  Routed: ac-core.
+  Routed: ac-core, task 2. **Landed** (2026-10-22): `AC/Unfold.lean`; `Run.lean` keeps only the
+  `KlPMF` normal form (200 → 125 lines), and the worlds' steps compute from `(W.comp α).toRes` with
+  no hand-written `rw` (`real_toRes`, `ideal_toRes`, `realBlocked_toRes` gone). Heartbeats +3–5%
+  from the larger lemma set (`realBlocked_idealBlocked` 25.3k → 26.2k).
 - **C4. `Converter.pair` and `Parties.tensor` are opaque.** Both are plain `def`s, so
   `(X.pair Y).State` and a local protocol's state do not reduce at `simp`'s transparency; a map typed
   through them silently fails to unify with the unfolded state. `simp only [Parties.tensor]` on
   `.both .one .one` gives type-incorrect terms (`Parties.one.Party ⊕ …` vs the abbreviation), so
   `otp` is defined as `relay ; (enc ‖ dec)` and proved equal to the `Parties.tensor` form by `rfl`
-  (`Defs.lean:125,132`). Routed: ac-core.
+  (`Defs.lean:125,132`). Routed: ac-core, task 1. **Landed** (2026-10-22): `otp` is defined with
+  `Parties.tensor` and the proofs built unchanged.
 - **C5. Blockers must match syntactically at a `seq` joint.** `frame` produces `βKEY ‖ βAUT`; the pad's
   own `blockR` is a different converter, so the pad is restated with the pair-shaped blocker
   (`Compose.lean:37,63`). ac-core cannot change a construction's blockers up to `≈` or along a map of
