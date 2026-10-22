@@ -1,0 +1,14 @@
+name = "ACOtp"
+defaultTargets = ["ACOtp"]
+
+# Local development: share ac-core's built dependencies (Mathlib) instead of rebuilding them.
+packagesDir = "../ac-core/.lake/packages"
+
+# The one-time pad, proved against ac-core directly: the example that drives the stack. Only the
+# classical model is taken from ac-classical (`ACClassical.KlPMF`); nothing from ac-lang is used.
+[[require]]
+name = "ACClassical"
+path = "../ac-classical"
+
+[[lean_lib]]
+name = "ACOtp"
