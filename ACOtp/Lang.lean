@@ -147,4 +147,48 @@ theorem otp_secure_holds : otp_secure.statement G := by
 
 end proof
 
+/-! ## The pad, composed
+
+The test that a claim of the language is reused as it is: a pipeline with the pad as its second
+step, after *key truncation* (from a key in `G × G`, each party keeps the first half; framed beside
+`AUT`), as `Compose.lean` does by hand. Its proof is the pipeline's, from the two steps' claims:
+`otp_secure_holds` verbatim. -/
+
+protocol trunc where
+  assumes key  : KEY (G × G)
+  builds  half : KEY G
+
+  converter keepA at A :=
+    on out.Read =>
+      k <- key.Read
+      reply out.Value k.1
+
+  converter keepB at B :=
+    on out.Read =>
+      k <- key.Read
+      reply out.Value k.1
+
+claim trunc_secure : [ key : KEY (G × G) ] -[ trunc, 0 ]-> key : KEY G
+where
+  simulator sim := skip
+
+protocol pipe := trunc_secure on key ; otp_secure
+
+claim pipe_secure : [ key : KEY (G × G), chan : AUT G ] -[ pipe ]-> sec : SEC G
+
+/-- The coupling: the kept half, and a uniform other half. -/
+def κT : G × PUnit → PMF ((G × G) × PUnit)
+  | (k, _) => (PMF.uniformOfFintype G).map fun k' => ((k, k'), ⟨⟩)
+
+omit [AddCommGroup G] in
+unseal_spec KEY trunc trunc_secure in
+/-- **Keeping half a uniform key** is a uniform key. -/
+theorem trunc_holds : trunc_secure.statement G := by
+  by_coupling (κT G) [KEY, trunc, trunc_secure] with k
+  simp [κT, PMF.map, bind_uniform_prod, Function.comp_def]
+
+/-- **The pipeline, proved from its steps**: the pad's proof, as it is. -/
+theorem pipe_secure_holds : pipe_secure.statement G :=
+  pipe_secure.proof G (trunc_holds G) (otp_secure_holds G)
+
 end ACOtp.Lang
