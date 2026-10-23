@@ -117,24 +117,15 @@ example : ∃ m, otp_secure.statement G = AC.Constructs ((KEY G).pair (AUT G)) (
 
 /-! ## The proof, from the generated systems
 
-Each world is fused into one classical resource (`fuse_q`, ac-helpers): the proof is a chain of
-lemmas proved once, and no world's step is computed. The pad is then a coupling between the two
-(`couple`, ac-classical): from the ideal world's state (the simulator's draw `c`, `SEC`'s message
-`s`, delivered or not, `r`) to the real one's (`AUT`'s ciphertext, delivered or not, `KEY`'s key),
-as in `Secure.lean`, up to the normaliser that forgets the simulator's draw while nothing was sent.
-`couple` computes the coupling's equations from the code, port by port; what it leaves is the pad
-itself: a key that unmasks, and a uniform key that masks. Availability: the simulator against the
-blockers is `SEC`'s blocker (`couple_map`). -/
+`by_coupling` (ac-classical) fuses each world into one classical resource (`fuse_q`, ac-helpers: a
+chain of lemmas proved once, no world's step computed) and couples the two: from the ideal world's
+state (the simulator's draw `c`, `SEC`'s message `s`, delivered or not, `r`) to the real one's
+(`AUT`'s ciphertext, delivered or not, `KEY`'s key), as in `Secure.lean`, up to the normaliser that
+forgets the simulator's draw while nothing was sent. It computes the coupling's equations from the
+code, port by port, and availability (the simulator against the blockers is `SEC`'s blocker). What it
+leaves is the pad itself: a key that unmasks, and a uniform key that masks. -/
 
 section proof
-open CategoryTheory MonoidalCategory AC
-
-/-- The real world's adversary interface. -/
-abbrev ER := (KEY.E G).iface ⊕ᵢ (AUT.E G).iface
-
-/-- The statement's simulator. -/
-abbrev σG := (otp_secure.sim G).comp (AC.Converter.relay
-    (⟨id, by ports_rfl, by ports_rfl⟩ : AC.Relabel ((KEY.E G).sum (AUT.E G)).iface ((KEY.E G).iface ⊕ᵢ (AUT.E G).iface)))
 
 /-- The normaliser: the simulator's draw is forgotten while nothing was sent. -/
 def νG : Option G × Option G × Bool × PUnit → PMF (Option G × Option G × Bool × PUnit)
@@ -146,28 +137,13 @@ def κG : Option G × Option G × Bool × PUnit → PMF (Option G × Bool × G �
   | (none, some m, r, _) => (PMF.uniformOfFintype G).map fun k => (some (m + k), r, k, ⟨⟩)
   | (some c, some m, r, _) => PMF.pure (some c, r, c - m, ⟨⟩)
 
-unseal_spec SEC otp_secure KEY AUT otp in
-/-- **The generated worlds are equal**: fused, then coupled. -/
-theorem ideal_equiv_real : (SEC G).comp (Converter.parR (SEC.H G).iface (σG G)) ≈
-    ((KEY G).pair (AUT G)).comp ((otp G).parL (ER G)) := by
-  couple (κG G) up to (νG G) [σG, ER, SEC, otp_secure, KEY, AUT, otp] with c s r
+unseal_spec SEC otp_secure KEY AUT otp deliverA deliverS in
+/-- **The claim of the language, proved**: from the generated systems, at error `0`. -/
+theorem otp_secure_holds : otp_secure.statement G := by
+  by_coupling (κG G) up to (νG G) [SEC, otp_secure, KEY, AUT, otp, deliverA, deliverS] with c s r
   all_goals first
     | simp [sub_sub_cancel]
     | (rw [← bind_uniform_equiv (Equiv.addLeft s)]; simp)
-
-/-- **The pad is perfectly secure**, as the language states it. -/
-theorem otp_secure_sec : AC.Secure Set.univ ((KEY G).pair (AUT G)) (otp G) (SEC G) (σG G) (fun _ => 0) :=
-  fun D _ => by rw [AC.dist, resource_equiv_iff.1 (ideal_equiv_real G) D, sub_self, abs_zero]
-
-omit [AddCommGroup G] in
-unseal_spec KEY deliverA deliverS otp_secure in
-/-- **The simulator commutes with blocking**: a flush delivers either way. -/
-theorem simBlockG : (σG G).comp (((KEY.skip G).par (deliverA G)).comp (otp_secure.zeta G)) ≈ deliverS G := by
-  couple_map (fun _ => PUnit.unit) [σG, otp_secure, KEY, deliverA, deliverS]
-
-/-- **The claim of the language, proved**: from the generated systems, at error `0`. -/
-theorem otp_secure_holds : otp_secure.statement G :=
-  AC.Secure.available_of_equiv (otp_secure_sec G) (simBlockG G)
 
 end proof
 
