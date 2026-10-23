@@ -123,7 +123,8 @@ state (the simulator's draw `c`, `SEC`'s message `s`, delivered or not, `r`) to 
 (`AUT`'s ciphertext, delivered or not, `KEY`'s key), as in `Secure.lean`, up to the normaliser that
 forgets the simulator's draw while nothing was sent. It computes the coupling's equations from the
 code, port by port, and availability (the simulator against the blockers is `SEC`'s blocker). What it
-leaves is the pad itself: a key that unmasks, and a uniform key that masks. -/
+leaves is the pad itself: a key that unmasks, and a uniform key that masks. Nothing is unsealed:
+the tactics unfold the generated definitions by their equations. -/
 
 section proof
 
@@ -137,7 +138,6 @@ def κG : Option G × Option G × Bool × PUnit → PMF (Option G × Bool × G �
   | (none, some m, r, _) => (PMF.uniformOfFintype G).map fun k => (some (m + k), r, k, ⟨⟩)
   | (some c, some m, r, _) => PMF.pure (some c, r, c - m, ⟨⟩)
 
-unseal_spec SEC otp_secure KEY AUT otp deliverA deliverS in
 /-- **The claim of the language, proved**: from the generated systems, at error `0`. -/
 theorem otp_secure_holds : otp_secure.statement G := by
   by_coupling (κG G) up to (νG G) [SEC, otp_secure, KEY, AUT, otp, deliverA, deliverS] with c s r
@@ -181,7 +181,6 @@ def κT : G × PUnit → PMF ((G × G) × PUnit)
   | (k, _) => (PMF.uniformOfFintype G).map fun k' => ((k, k'), ⟨⟩)
 
 omit [AddCommGroup G] in
-unseal_spec KEY trunc trunc_secure in
 /-- **Keeping half a uniform key** is a uniform key. -/
 theorem trunc_holds : trunc_secure.statement G := by
   by_coupling (κT G) [KEY, trunc, trunc_secure] with k
