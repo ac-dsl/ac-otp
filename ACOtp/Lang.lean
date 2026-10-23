@@ -9,7 +9,7 @@ The same claim as `Secure.lean`, written in the language; the only file of this 
 (checked below by `rfl`): `[KEY, AUT]` paired by the core's `pair`, the protocol, `SEC`, the blockers
 side by side, the simulator behind a relay, errors `0`. But its systems are the generated ones: faces
 are `CIface`s with inductive ports (`SEC.A.Tag.Send`), each resource is its handler's resource
-behind a relay (`N.res.toConv.comp (relay (sumRelabel …))`), each party a compiled handler. So it is
+read on the core's sum (`(CIface.unsum N.res).toConv`), each party a compiled handler. So it is
 neither `rfl` nor `of_equiv` to phase 3, and relating the two, or proving it directly, means
 computing a generated world's steps, with ac-classical's reading of classical code run against a
 resource (`ACClassical.Run`). It is proved below, `otp_secure_holds`, with the standard axioms.
@@ -145,18 +145,18 @@ omit [AddCommGroup G] in
 unseal_spec KEY in
 theorem KEY_equiv : KEYf G ≈ KEY G := by
   refine equiv_of_hom rfl rfl
-    { h := det fun k => (PUnit.unit, (k, PUnit.unit))
+    { h := det fun k => (k, PUnit.unit)
       init := ?_
       step := ?_ }
   · ac_norm [KEY, KEY.res]
     rw [close_init]
-    det_norm
     exact ofKernel_ext fun _ => by simp [KEY.init, Function.comp_def, PMF.map]
   · rintro ((⟨⟩ | ⟨⟩) | e)
     case refine_2.inr => cases e
     all_goals ac_norm [KEY, KEY.res, close_answer]
     all_goals refine hom_ext fun ⟨x, k⟩ => ?_
     all_goals simp [KEY.handler, unev, Function.comp_def, PMF.pure_bind, PMF.pure_map]
+    all_goals try rfl
 
 /-- `enc`, flat. -/
 @[reducible] def encf : Converter ((KEY.A G).sum (AUT.A G)).iface (SEC.A G).iface where
@@ -199,17 +199,17 @@ omit [AddCommGroup G] [Fintype G] [Nonempty G] in
 unseal_spec AUT in
 theorem AUT_equiv : AUTf G ≈ AUT G := by
   refine equiv_of_hom rfl rfl
-    { h := det fun s => (PUnit.unit, (s.1, (s.2, PUnit.unit)))
+    { h := det fun s => (s.1, (s.2, PUnit.unit))
       init := ?_
       step := ?_ }
   · ac_norm [AUT, AUT.res]
     rw [close_init]
-    det_norm
     exact ofKernel_ext fun _ => by simp [AUT.init, Function.comp_def, PMF.map]
   · rintro ((⟨⟩ | ⟨⟩) | (⟨⟩ | ⟨⟩))
     all_goals ac_norm [AUT, AUT.res, close_answer]
     all_goals refine hom_ext fun ⟨x, s⟩ => ?_
     all_goals simp [AUT.handler, unev, Function.comp_def, PMF.pure_bind, PMF.pure_map]
+    all_goals try rfl
 
 /-- `SEC`, flat. -/
 @[reducible] def SECf : Converter Interface.empty ((SEC.H G).iface ⊕ᵢ (SEC.E G).iface) := Resource.toConv
@@ -226,17 +226,17 @@ omit [AddCommGroup G] [Fintype G] [Nonempty G] in
 unseal_spec SEC in
 theorem SEC_equiv : SECf G ≈ SEC G := by
   refine equiv_of_hom rfl rfl
-    { h := det fun s => (PUnit.unit, (s.1, (s.2, PUnit.unit)))
+    { h := det fun s => (s.1, (s.2, PUnit.unit))
       init := ?_
       step := ?_ }
   · ac_norm [SEC, SEC.res]
     rw [close_init]
-    det_norm
     exact ofKernel_ext fun _ => by simp [SEC.init, Function.comp_def, PMF.map]
   · rintro ((⟨⟩ | ⟨⟩) | (⟨⟩ | ⟨⟩))
     all_goals ac_norm [SEC, SEC.res, close_answer]
     all_goals refine hom_ext fun ⟨x, s⟩ => ?_
     all_goals simp [SEC.handler, unev, Function.comp_def, PMF.pure_bind, PMF.pure_map]
+    all_goals try rfl
 
 /-- `dec`, flat. -/
 @[reducible] def decf : Converter ((KEY.B G).sum (AUT.B G)).iface (SEC.B G).iface where
