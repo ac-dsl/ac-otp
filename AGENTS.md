@@ -51,12 +51,17 @@ The statement: `[KEY n, AUT (Bits n)] --otp--> SEC n` at error `0`, for availabi
   and a pad after a key resource built by another step (`seq`), to exercise the composed errors.
   Done when both build.
   *Done: `two_pads`, `trunc_then_otp` (key truncation, `frame`d beside `AUT`, then the pad; C5).*
-- [~] **5. The same claim in ac-lang** (`ACOtp/Lang.lean`, the only file allowed to import
+- [x] **5. The same claim in ac-lang** (`ACOtp/Lang.lean`, the only file allowed to import
   `ACLang`): the spec in the language, its generated claim, and a proof that it is the statement of
   phase 3 (`rfl` or `of_equiv`). Compare the proof effort with phases 2–3: lines, heartbeats,
   unfoldings needed through sealed definitions. *Spec and statement done (Claude, 2026-10-22); with a
   prototype of the missing reading (K3), the first simulation goes through on the generated systems,
-  at 15 times the cost (L3, L4). Rest of the proof not done.*
+  at 15 times the cost (L3, L4).* **Done** (Claude, 2026-10-23): `otp_secure_holds :
+  otp_secure.statement G`, standard axioms, not through phase 3 but directly: each generated
+  component `≈` a flat one on its faces, then the hand proof's two simulations on the flat worlds,
+  and availability from security. ~145k heartbeats against ~30k by hand (breakdown and findings in
+  `../ac-lang/AGENTS.md`, task 1). `resR`, `sumRelabel_f`, `eqToHom_det`, the `IsEmpty` instance,
+  the hand-written `quiet` and every `erw` are gone; `unseal_spec` is one line per declaration.
 - [x] **6. Report**: a findings summary below, each routed to its package's `AGENTS.md`.
 
 **Later, not in this repo's first round:** a *computational* pad (a PRG stream cipher), once
