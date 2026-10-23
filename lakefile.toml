@@ -5,10 +5,15 @@ defaultTargets = ["ACOtp"]
 packagesDir = "../ac-core/.lake/packages"
 
 # The one-time pad, proved against ac-core directly: the example that drives the stack. Only the
-# classical model is taken from ac-classical (`ACClassical.KlPMF`); nothing from ac-lang is used.
+# classical model is taken from ac-classical (`ACClassical.KlPMF`) and the proof tools from
+# ac-helpers (`ACHelpers.Core`); nothing from ac-lang is used outside `ACOtp/Lang.lean`.
 [[require]]
 name = "ACClassical"
 path = "../ac-classical"
+
+[[require]]
+name = "ACHelpers"
+path = "../ac-helpers"
 
 [[lean_lib]]
 name = "ACOtp"

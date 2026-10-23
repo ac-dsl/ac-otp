@@ -1,9 +1,9 @@
 /-
 # Running composite systems: the classical model's normal form
 
-ac-core computes a composite's step down to morphisms of the model (`ac_unfold`, `equiv_of_hom`,
-`AC/Unfold.lean`). What is left here is the classical model's part, which belongs in ac-classical
-(finding K1):
+ac-helpers computes a composite's step down to morphisms of the model (`ac_unfold`, `equiv_of_hom`,
+`ACHelpers/Core/Unfold.lean`). What is left here is the classical model's part, which belongs in
+ac-classical (finding K1):
 
 * `det_norm`: in `KlPMF`, a deterministic morphism is `det f`; this collapses a composite of them
   (structure maps, whiskerings, `eqToHom`) into one `det`, after which `rfl` decides most equations.
@@ -16,6 +16,7 @@ Leaf definitions must be `@[reducible]`: a morphism `det (fun p : A × B => …)
 the state it unfolds to, and the `det` lemmas silently fail to fire (K2).
 -/
 import AC
+import ACHelpers.Core.Unfold
 import ACClassical.KlPMF
 
 open CategoryTheory MonoidalCategory AC ACClassical KlPMF

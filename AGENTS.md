@@ -6,7 +6,7 @@ subtasks as they land, and record every finding.
 
 ## Why this repo exists
 
-The stack (ac-core ← ac-lang ← ac-helpers ← ac-classical) was built bottom-up, and no real protocol
+The stack (ac-core ← ac-lang ← ac-helpers, ac-lang ← ac-classical) was built bottom-up, and no real protocol
 has been proved on it. This repo proves one, Maurer's **one-time pad**, to find out what is missing
 or slow before more features are added. The point is the **findings**, as much as the proof.
 
@@ -96,9 +96,11 @@ normal form, 125), `Available` (55), `Secure` (210, the eager simulator included
   cannot express invariants; it can, as normalisers.)* Routed: ac-core, task 3. **Landed**
   (2026-10-22): `ideal_realF` is one `HomOn` (normaliser "nothing sent, no `c`"), replacing
   `idealF`, `tapF` and two simulations; the eager simulator `simE` is proved with "nothing sent,
-  redraw `c`" (`otp_secure_eager`), standard axioms. Heartbeats: 22.7k against 7.6k + 4.5k (each
-  step is computed twice, for `step_I` and `step`), eager 22.6k; splitting cases lazily and closing
-  deterministic goals by `rfl` took the first from 62k.
+  redraw `c`" (`otp_secure_eager`), standard axioms. Heartbeats: 22.7k against 7.6k + 4.5k (`step_I`
+  8.6k, `step` 13.5k; computing the ideal world's step is 5.0k and 6.0k of these, paid in each
+  field; the rest is goals on the composite's state), eager 22.6k; splitting cases lazily and closing
+  deterministic goals by `rfl` took the first from 62k. Moved to ac-helpers
+  (`ACHelpers/Core/HomOn.lean`) on 2026-10-23, same names; heartbeats unchanged.
 - **C3. No way to compute a concrete composite's step.** The composites (`comp`, `parL`, `parR`,
   `relay`, `toRes`, `attach`, `restrictL/R`) are `@[reducible]` and the `run` lemmas are stated on
   projections; `simp` reduces `(α.comp β).answer k` to its field before `run_subst` can match, and
@@ -107,7 +109,8 @@ normal form, 125), `Available` (55), `Secure` (210, the eager simulator included
   `attach` form, `Secure.lean:54`). The workaround is `Run.lean`: projections as `rfl` equations,
   `Relabel.mid` port equations, `simp (config := {proj := false})` (`ac_unfold`), a 3-line
   `equiv_of_hom` (`Run.lean:38`). The model-generic part (~40 lines) belongs in ac-core.
-  Routed: ac-core, task 2. **Landed** (2026-10-22): `AC/Unfold.lean`; `Run.lean` keeps only the
+  Routed: ac-core, task 2. **Landed** (2026-10-22): `AC/Unfold.lean`, moved to ac-helpers
+  (`ACHelpers/Core/Unfold.lean`) on 2026-10-23, the projection equations staying in ac-core; `Run.lean` keeps only the
   `KlPMF` normal form (200 → 125 lines), and the worlds' steps compute from `(W.comp α).toRes` with
   no hand-written `rw` (`real_toRes`, `ideal_toRes`, `realBlocked_toRes` gone). Heartbeats +3–5%
   from the larger lemma set (`realBlocked_idealBlocked` 25.3k → 26.2k).
