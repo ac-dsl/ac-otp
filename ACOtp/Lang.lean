@@ -141,6 +141,7 @@ theorem Relabel.mk_f' {P Q : Interface KlPMF} (f : Q.Port → P.Port) (hIn hOut)
       | .inl (.inl .Read) | .inl (.inr .Read) => det fun (p : PUnit × G) => (p.2, p.2)
       | .inr e => nomatch e }
 
+omit [AddCommGroup G] in
 unseal_spec KEY in
 theorem KEY_equiv : KEYf G ≈ KEY G := by
   refine equiv_of_hom rfl rfl
@@ -181,7 +182,7 @@ theorem enc_equiv : encf G ≈ otp.enc G := by
     cases j
     ac_norm [otp.enc, run_answer]
     refine hom_ext fun ⟨⟨m, u⟩, s⟩ => ?_
-    simp [otp.enc.handler, unev, Eff.query, runE_ask, Function.comp_def, PMF.pure_bind, PMF.bind_bind]
+    simp [otp.enc.handler, Eff.query, runE_ask, Function.comp_def, PMF.pure_bind, PMF.bind_bind]
     rfl
 /-- `AUT`, flat. -/
 @[reducible] def AUTf : Converter Interface.empty ((AUT.H G).iface ⊕ᵢ (AUT.E G).iface) := Resource.toConv
@@ -194,6 +195,7 @@ theorem enc_equiv : encf G ≈ otp.enc G := by
       | .inr .Deliver => det fun (p : PUnit × (Option G × Bool)) =>
           (PUnit.unit, (p.2.1, p.2.2 || p.2.1.isSome)) }
 
+omit [AddCommGroup G] [Fintype G] [Nonempty G] in
 unseal_spec AUT in
 theorem AUT_equiv : AUTf G ≈ AUT G := by
   refine equiv_of_hom rfl rfl
@@ -220,6 +222,7 @@ theorem AUT_equiv : AUTf G ≈ AUT G := by
       | .inr .Deliver => det fun (p : PUnit × (Option G × Bool)) =>
           (PUnit.unit, (p.2.1, p.2.2 || p.2.1.isSome)) }
 
+omit [AddCommGroup G] [Fintype G] [Nonempty G] in
 unseal_spec SEC in
 theorem SEC_equiv : SECf G ≈ SEC G := by
   refine equiv_of_hom rfl rfl
@@ -259,7 +262,7 @@ theorem dec_equiv : decf G ≈ otp.dec G := by
     cases j
     ac_norm [otp.dec, run_answer]
     refine hom_ext fun ⟨⟨u, w⟩, s⟩ => ?_
-    simp [otp.dec.handler, unev, Eff.query, runE_ask, Function.comp_def, PMF.pure_bind, PMF.bind_bind]
+    simp [otp.dec.handler, Eff.query, runE_ask, Function.comp_def, PMF.pure_bind, PMF.bind_bind]
     rfl
 
 /-- The simulator behind its relay, flat: the statement's simulator. -/
@@ -280,6 +283,7 @@ theorem dec_equiv : decf G ≈ otp.dec G := by
         .call .Deliver (.of (Option G)) (det fun (p : PUnit × Option G) => (p.2, PUnit.unit))
           (.ret (det fun (p : Option G × PUnit) => (PUnit.unit, p.1)))
 
+omit [AddCommGroup G] in
 unseal_spec otp_secure in
 theorem sim_equiv : simf G ≈ (otp_secure.sim G).comp (AC.Converter.relay
     (⟨id, by ports_rfl, by ports_rfl⟩ : AC.Relabel ((KEY.E G).sum (AUT.E G)).iface ((KEY.E G).iface ⊕ᵢ (AUT.E G).iface))) := by
@@ -301,7 +305,7 @@ theorem sim_equiv : simf G ≈ (otp_secure.sim G).comp (AC.Converter.relay
     all_goals simp only [PMF.map, PMF.bind_bind, Function.comp_def, PMF.pure_bind]
     all_goals congr 1
     all_goals funext ⟨b, t⟩
-    all_goals cases b <;> cases c <;> simp [runE, runE_ask, Eff.uniform, PMF.map, PMF.bind_bind,
+    all_goals cases b <;> cases c <;> simp [runE, Eff.uniform, PMF.map, PMF.bind_bind,
       PMF.pure_bind, Function.comp_def]
 /-- `otp`, its parties flat. -/
 @[reducible] def otpf : AC.Converter ((KEY.H G).iface ⊕ᵢ (AUT.H G).iface) (SEC.H G).iface :=
@@ -322,7 +326,7 @@ theorem sim_equiv : simf G ≈ (otp_secure.sim G).comp (AC.Converter.relay
 unseal_spec otp in
 theorem otp_equiv : otpf G ≈ otp G :=
   Converter.q_eq_q.1 (by
-    simp only [otp, otpf, Converter.q_comp, Converter.q_par, Converter.q_parL, Converter.q_parR,
+    simp only [otp, otpf, Converter.q_comp, Converter.q_parL, Converter.q_parR,
       Converter.q_eq_q.2 (enc_equiv G),
       Converter.q_eq_q.2 (dec_equiv G)])
 
@@ -340,6 +344,7 @@ theorem decf_answer (j) : (decf G).answer j =
       (.call (.inl .Read) (.of (Option G)) (det fun (p : PUnit × Option G) => (p.2, PUnit.unit))
         (.ret (det fun (p : Option G × G) => (p.1.map (· - p.2), PUnit.unit)))) := rfl
 
+omit [AddCommGroup G] in
 theorem simf_tap : (simf G).answer (.inr .Tap) =
     .call .Tap (.of (Option G)) (det fun (p : PUnit × Option G) => (p.2, PUnit.unit))
       (.ret <| ofKernel fun (p : Option G × Bool) =>
@@ -349,6 +354,7 @@ theorem simf_tap : (simf G).answer (.inr .Tap) =
           | none => (PMF.uniformOfFintype G).map fun c => (some c, some c)
         else PMF.pure (none, p.1)) := rfl
 
+omit [AddCommGroup G] in
 theorem simf_deliver : (simf G).answer (.inr .Deliver) =
     .call .Deliver (.of (Option G)) (det fun (p : PUnit × Option G) => (p.2, PUnit.unit))
       (.ret (det fun (p : Option G × PUnit) => (PUnit.unit, p.1))) := rfl
@@ -429,7 +435,7 @@ theorem ideal_equiv_real : (SEC G).comp (Converter.parR (SEC.H G).iface (σG G))
         ← Converter.q_eq_q.2 (sim_equiv G)])
   have hR : realF' G ≈ ((KEY G).pair (AUT G)).comp ((otp G).parL (ER G)) :=
     Converter.q_eq_q.1 (by
-      simp only [Converter.q_comp, Converter.q_parL, q_pair, Converter.q_eq_q.2 (KEY_equiv G),
+      simp only [Converter.q_comp, Converter.q_parL, Converter.q_eq_q.2 (KEY_equiv G),
         Converter.q_eq_q.2 (otp_equiv G)]
       rw [Converter.q_parR, Converter.q_parR, Converter.q_eq_q.2 (AUT_equiv G)])
   exact hI.trans (((equiv_of_homOn (W' := (realFG G).toConv) rfl rfl (idealF_realFG G)).trans
@@ -454,11 +460,11 @@ def simBlockG : Converter.Hom ((simf G).comp (((KEY.skip G).par (deliverA G)).co
     ac_norm [KEY.skip, deliverA, deliverS, otp_secure.zeta, otp_secure.adapter, run_answer, simf_deliver,
       Relabel.mk_f', id_eq]
     refine hom_ext fun ⟨⟨u, w⟩, s⟩ => ?_
-    simp only [kernel_comp, kernel_det, kernel_ofKernel, Function.comp_def, Eff.query, runE_ask, runE_map,
+    simp only [kernel_comp, kernel_ofKernel, Function.comp_def, Eff.query, runE_ask, runE_map,
       deliverS.handler, bind_pure_comp]
     ac_norm [KEY.skip, deliverA, run_answer, close_answer, simf_deliver, Relabel.mk_f', id_eq]
     simp only [kernel_det, kernel_ofKernel, Function.comp_def, PMF.pure_bind, PMF.map_bind, PMF.bind_bind,
-      deliverA.handler, Eff.query, runE_ask, runE_map, bind_pure_comp, unev, runE_pure_ctor]
+      deliverA.handler, Eff.query, runE_ask, runE_map, bind_pure_comp, runE_pure_ctor]
     ac_norm [simf_deliver]
     simp [kernel_comp, kernel_det, kernel_whiskerLeft, PMF.bind_bind, PMF.pure_bind, PMF.map, Function.comp_def]
 
