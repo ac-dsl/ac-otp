@@ -62,6 +62,11 @@ The statement: `[KEY n, AUT (Bits n)] --otp--> SEC n` at error `0`, for availabi
   and availability from security. ~145k heartbeats against ~30k by hand (breakdown and findings in
   `../ac-lang/AGENTS.md`, task 1). `resR`, `sumRelabel_f`, `eqToHom_det`, the `IsEmpty` instance,
   the hand-written `quiet` and every `erw` are gone; `unseal_spec` is one line per declaration.
+  **Since 2026-10-24** (`../ac-lang/plans/fast-proofs.md`): the flat copies are gone. The proof is
+  `by_coupling κG up to νG [SEC, otp_secure, KEY, AUT, otp, deliverA, deliverS] with c s r` and the
+  pad's three equations: 45.4k heartbeats (hand ~42k), no unsealing, ~30 lines. **Composability**:
+  `pipe_secure` (key truncation, then the pad) is proved by `pipe_secure.proof G (trunc_holds G)
+  (otp_secure_holds G)`, the pad's proof as it is; `trunc_holds` is `by_coupling` and one `simp`.
 - [x] **6. Report**: a findings summary below, each routed to its package's `AGENTS.md`.
 
 **Later, not in this repo's first round:** a *computational* pad (a PRG stream cipher), once
