@@ -32,7 +32,7 @@ Maurer's one-time pad, at error `0`, over any finite additive group, standard ax
 | `Available` | `otp_available`, directly | 24.8k |
 | `Secure` | `otp_secure`, `otp_cell`, `otp_constructs`; `otp_secure_eager` (by `HomOn`) | the pad's proof ~42k with `Compose`'s availability; the file 61.9k |
 | `Compose` | `two_pads` (`par`), `trunc_then_otp` (`frame`, `seq`) | each composition theorem < 0.5k |
-| `Lang` | the same claim in ac-lang, `otp_secure_holds` by `by_coupling`; `pipe_secure` (truncation then the pad) by `pipe_secure.proof … (otp_secure_holds G)`, verbatim | 45.4k; truncation 11.7k |
+| `Lang` | the same claim in ac-lang, `otp_secure_holds` by `by_coupling`; `pipe_secure` (truncation then the pad) by `pipe_secure.proof … (otp_secure_holds G)`, verbatim | 42.0k (was 45.4k); truncation 11.5k |
 
 Clean `./build.sh` ~22 s with the stack built. `Lang.lean` is the only file importing `ACLang`; its
 specification is 90 lines against `Defs.lean`'s 230, its proof ~30.
@@ -67,3 +67,4 @@ or `simp`'s `det` lemmas fail silently on their states (K2).
 
 `./build.sh` (fails on a failed build or on `maxHeartbeats 0`); after a change upstream,
 `../ac-core/scripts/stack.sh`.
+Build only through `build.sh` (diagnostics only, at most 80 lines): never raw `lake build`, whose full log floods the context. A one-file check (`lake env lean F.lean`) goes through `2>&1 | head -40`.
