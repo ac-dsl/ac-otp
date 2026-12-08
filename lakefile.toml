@@ -11,9 +11,5 @@ packagesDir = "../ac-core/.lake/packages"
 name = "ACClassical"
 path = "../ac-classical"
 
-[[require]]
-name = "ACHelpers"
-path = "../ac-helpers"
-
 [[lean_lib]]
 name = "ACOtp"
