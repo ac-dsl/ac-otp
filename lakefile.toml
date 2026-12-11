@@ -4,9 +4,8 @@ defaultTargets = ["ACOtp"]
 # Local development: share ac-core's built dependencies (Mathlib) instead of rebuilding them.
 packagesDir = "../ac-core/.lake/packages"
 
-# The one-time pad, proved against ac-core directly: the example that drives the stack. Only the
-# classical model is taken from ac-classical (`ACClassical.KlPMF`) and the proof tools from
-# ac-helpers (`ACHelpers.Core`); nothing from ac-lang is used outside `ACOtp/Lang.lean`.
+# The one-time pad, specified in ac-lang and proved in ac-classical's model: the example that drives
+# the stack.
 [[require]]
 name = "ACClassical"
 path = "../ac-classical"

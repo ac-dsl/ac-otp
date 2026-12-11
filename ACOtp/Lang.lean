@@ -1,16 +1,17 @@
 /-
 # The one-time pad in ac-lang
 
-The same claim as `Secure.lean`, written in the language; the only file of this repo that imports
-`ACLang`. The specification is 90 lines against `Defs.lean`'s 230, and it elaborates as written:
-`KEY`, which Eve cannot reach, is blocked by the generated `KEY.skip`.
+The pad, written in the language. It was first proved by hand against ac-core (`Defs.lean`,
+`Secure.lean`, `Compose.lean`, removed in `3b0ba36`, in git history); the specification here is 90
+lines against `Defs.lean`'s 230, and it elaborates as written: `KEY`, which Eve cannot reach, is
+blocked by the generated `KEY.skip`.
 
-**Its statement is not phase 3's.** `otp_secure.statement` has the same shape as `otp_constructs`
-(checked below by `rfl`): `[KEY, AUT]` paired by the core's `pair`, the protocol, `SEC`, the blockers
+**Its statement is not the hand proof's.** `otp_secure.statement` has the same shape as its
+`otp_constructs` (checked below by `rfl`): `[KEY, AUT]` paired by the core's `pair`, the protocol, `SEC`, the blockers
 side by side, the simulator behind a relay, errors `0`. But its systems are the generated ones: faces
 are `CIface`s with inductive ports (`SEC.A.Tag.Send`), each resource is its handler's resource
 read on the core's sum (`(CIface.unsum N.res).toConv`), each party a compiled handler. So it is
-neither `rfl` nor `of_equiv` to phase 3. It is proved below, `otp_secure_holds`, with the standard
+neither `rfl` nor `of_equiv` to the hand proof's. It is proved below, `otp_secure_holds`, with the standard
 axioms, by fusing each world into one classical resource and coupling the two (`couple`): the proof
 states the coupling, and proves the pad's own three equations.
 -/
@@ -117,10 +118,10 @@ example : ∃ m, otp_secure.statement G = AC.Constructs ((KEY G).pair (AUT G)) (
 
 /-! ## The proof, from the generated systems
 
-`by_coupling` (ac-classical) fuses each world into one classical resource (`fuse_q`, ac-helpers: a
+`by_coupling` (ac-classical) fuses each world into one classical resource (`fuse_q`, ac-lang: a
 chain of lemmas proved once, no world's step computed) and couples the two: from the ideal world's
 state (the simulator's draw `c`, `SEC`'s message `s`, delivered or not, `r`) to the real one's
-(`AUT`'s ciphertext, delivered or not, `KEY`'s key), as in `Secure.lean`, up to the normaliser that
+(`AUT`'s ciphertext, delivered or not, `KEY`'s key), as in the hand proof, up to the normaliser that
 forgets the simulator's draw while nothing was sent. It computes the coupling's equations from the
 code, port by port, and availability (the simulator against the blockers is `SEC`'s blocker). What it
 leaves is the pad itself: a key that unmasks, and a uniform key that masks. Nothing is unsealed:
@@ -151,7 +152,7 @@ end proof
 
 The test that a claim of the language is reused as it is: a pipeline with the pad as its second
 step, after *key truncation* (from a key in `G × G`, each party keeps the first half; framed beside
-`AUT`), as `Compose.lean` does by hand. Its proof is the pipeline's, from the two steps' claims:
+`AUT`), as the hand proof's `Compose.lean` did. Its proof is the pipeline's, from the two steps' claims:
 `otp_secure_holds` verbatim. -/
 
 protocol trunc where
