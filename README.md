@@ -69,17 +69,19 @@ If you run `lake build` directly or open the repository in an editor before buil
 ## Where it sits
 
 ```
-ac-core  ←  ac-lang  ←  ac-std  ←  ac-otp (model C)
-               ↑           ↑          ↑
-          ac-classical ────┴──── ac-schnorr
-               ↑                      ↑
-          ac-quantum ←─ ac-qkd ←── ac-bb84
+Core & language:   ac-core  ←  ac-lang
+Shared resources:  ac-lang  ←  ac-std
+Models:            ac-lang  ←  ac-classical  ←  ac-quantum
+QKD library:       {ac-std, ac-quantum}      ←  ac-qkd
+Protocols:         {ac-std, ac-classical}    ←  ac-otp (model C),  ac-schnorr
+                   {ac-qkd, ac-otp}          ←  ac-bb84
 ```
 `ac-core` fixes the security model; `ac-lang` is the language; `ac-std` holds shared model-generic
 resources; a model package gives the language its meaning (`ac-classical`: probability, `PMF`;
 `ac-quantum`: quantum channels, physlib); `ac-qkd` holds reusable QKD building blocks; `ac-otp`,
-`ac-schnorr` and `ac-bb84` are worked examples. Each is its own repository; clone them side by side
-(the `path`s in `lakefile.toml`, and the shared `../ac-core/.lake/packages`).
+`ac-schnorr` and `ac-bb84` are worked examples (`ac-bb84` also composes with `ac-otp` to build
+`ACStd.SEC_ABORT`). Each is its own repository; clone them side by side (the `path`s in
+`lakefile.toml`, and the shared `../ac-core/.lake/packages`).
 
 ## Licence
 
