@@ -1,11 +1,16 @@
 name = "ACOtp"
+version = "0.1.0"
 defaultTargets = ["ACOtp"]
 
 # Local development: share ac-core's built dependencies (Mathlib) instead of rebuilding them.
 packagesDir = "../ac-core/.lake/packages"
 
-# The one-time pad, specified in ac-lang and proved in ac-classical's model: the example that drives
-# the stack.
+# Standard model-generic resources (`KEY`, `KEY_ABORT`, `AUTH1`, `SEC1`, `SEC_ABORT`).
+[[require]]
+name = "ACStd"
+path = "../ac-std"
+
+# Coupling tactics and `ClassicalKernels` (model-generic proofs instantiated in KlPMF and QSys).
 [[require]]
 name = "ACClassical"
 path = "../ac-classical"
